@@ -6,6 +6,7 @@ endif
 ifeq ($(CONFIG_ARCH_KALAMA), y)
 dtbo-y += gpu/kalama-gpu.dtbo \
 		gpu/kalama-v2-gpu.dtbo \
+		gpu/kalama-hhg-gpu.dtbo \
 		gpu/kalamap-hhg-gpu.dtbo
 endif
 
@@ -30,6 +31,10 @@ endif
 
 ifeq ($(CONFIG_ARCH_MONACO), y)
 dtbo-y += gpu/monaco-gpu.dtbo
+endif
+
+ifeq ($(CONFIG_ARCH_LEMANS), y)
+dtbo-y += gpu/lemans-gpu.dtbo
 endif
 
 always-y    := $(dtb-y) $(dtbo-y)
