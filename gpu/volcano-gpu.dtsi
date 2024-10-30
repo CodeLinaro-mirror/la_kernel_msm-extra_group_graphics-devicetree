@@ -1,6 +1,8 @@
 
 #define MHZ_TO_KBPS(mhz, w) ((mhz * 1000000 * w) / (1024))
 
+#define UINT32_MAX 4294967295
+
 /* External feature codes */
 #define FC_UNKNOWN 0x0
 #define FC_AA 0x1
@@ -11,6 +13,10 @@
 #define FC_AF 0x6
 #define FC_AG 0x7
 #define FC_AH 0x8
+
+/* SubPart feature code */
+#define FC_W0 0x00d1
+#define FC_W1 0x00d2
 
 /* Internal feature codes */
 #define FC_Y0 0x00f1
@@ -44,6 +50,18 @@
 
 #define SKU_CODE(pcode, featurecode) ((pcode << 16) + featurecode)
 
+/* ACD Control register values */
+#define ACD_LEVEL_Turbo_L2	0xa02f5ffd
+#define ACD_LEVEL_Turbo_L1	0x88285ffd
+#define ACD_LEVEL_Turbo		0xa8285ffd
+#define ACD_LEVEL_Nominal_L1	0x88295ffd
+#define ACD_LEVEL_Nominal	0xa8295ffd
+#define ACD_LEVEL_SVS_L2	0x882a5ffd
+#define ACD_LEVEL_SVS_L1	0x882a5ffd
+#define ACD_LEVEL_SVS		0x882b5ffd
+#define ACD_LEVEL_LowSVS	0xc02c5ffd
+#define ACD_LEVEL_LowSVS_D1	0xc8295ffd
+
 &msm_gpu {
 	compatible = "qcom,adreno-gpu-gen8-3-0", "qcom,kgsl-3d0";
 	status = "ok";
@@ -54,8 +72,8 @@
 	reg-names = "kgsl_3d0_reg_memory", "cx_dbgc", "rscc", "cx_misc",
 		"qdss_gfx", "qdss_etr", "qdss_tmc";
 
-	interrupts = <0 300 IRQ_TYPE_LEVEL_HIGH>;
-	interrupt-names = "kgsl_3d0_irq";
+	interrupts = <0 300 IRQ_TYPE_LEVEL_HIGH>, <0 80 IRQ_TYPE_LEVEL_HIGH>;
+	interrupt-names = "kgsl_3d0_irq", "cx_host_irq";
 
 	clocks = <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
 			<&gcc GCC_GPU_SNOC_DVM_GFX_CLK>,
@@ -88,7 +106,8 @@
 		<MHZ_TO_KBPS(1353, 4)>, /* index=5 SVS L1	*/
 		<MHZ_TO_KBPS(1555, 4)>, /* index=6 NOM		*/
 		<MHZ_TO_KBPS(1708, 4)>, /* index=7 NOM		*/
-		<MHZ_TO_KBPS(2092, 4)>; /* index=8 TURBO	*/
+		<MHZ_TO_KBPS(2092, 4)>, /* index=8 TURBO	*/
+		<MHZ_TO_KBPS(4761, 4)>;	/* index=9*/
 
 	qcom,bus-table-ddr8 =
 		<MHZ_TO_KBPS(0, 4)>,	/* index=0			*/
@@ -99,7 +118,8 @@
 		<MHZ_TO_KBPS(1708, 4)>, /* index=5 SVS L1	*/
 		<MHZ_TO_KBPS(2092, 4)>, /* index=6 NOM		*/
 		<MHZ_TO_KBPS(2736, 4)>, /* index=7 TURBO	*/
-		<MHZ_TO_KBPS(3196, 4)>; /* index=8 TURBO L1	*/
+		<MHZ_TO_KBPS(3196, 4)>, /* index=8 TURBO L1	*/
+		<MHZ_TO_KBPS(4761, 4)>;	/* index=9*/
 
 	zap-shader {
 		memory-region = <&gpu_microcode_mem>;
@@ -202,5 +222,7 @@
 
 		iommus = <&kgsl_smmu 0x5 0x000>;
 		qcom,iommu-dma = "disabled";
+
+		qcom,qmp = <&aoss_qmp>;
 	};
 };
